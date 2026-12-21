@@ -1,0 +1,1 @@
+package com.fitaa.seal// Removed as per instructions. Replaced by Dashboard and Activity screens.

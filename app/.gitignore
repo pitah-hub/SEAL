@@ -1,0 +1,26 @@
+/build
+# Android Studio
+.idea/
+
+# Build outputs
+**/build/
+
+# Local databases and financial data
+*.db
+*.sqlite
+*.sqlite3
+*.db-wal
+*.db-shm
+
+# Secrets and credentials
+.env
+.env.*
+!.env.example
+secrets.properties
+keystore.properties
+*.jks
+*.keystore
+*.pem
+
+# Local machine configuration
+local.properties
