@@ -18,6 +18,7 @@ import com.fitaa.seal.data.CashFlow
 import com.fitaa.seal.data.DailyTotals
 import com.fitaa.seal.data.DatabaseProvider
 import com.fitaa.seal.data.FlowScope
+import com.fitaa.seal.data.NetWorthMath
 import com.fitaa.seal.data.Period
 import com.fitaa.seal.data.Periods
 import com.fitaa.seal.data.ProfileType
@@ -27,6 +28,7 @@ import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import java.time.LocalDate
+import java.time.YearMonth
 import java.time.ZoneId
 
 /** One inexact alarm a day. Inexact needs no special permission, so it can arrive a few minutes late. */
@@ -108,6 +110,35 @@ object SummaryNotifier {
             .setContentIntent(open)
             .build()
         nm.notify(3000, n)
+
+        val personal = CashFlow.compute(rows, types, codes, FlowScope.PERSONAL)
+        show(ctx, nm, 3001, FlowSummary.daily(personal), open)
+
+        // Last month, once. Sent at the first 8 PM summary that has not reported it yet.
+        val last = YearMonth.from(today).minusMonths(1)
+        val prefs = ctx.getSharedPreferences("seal_summary", Context.MODE_PRIVATE)
+        if (prefs.getString("month_sent", null) != last.toString()) {
+            val (from, to) = FlowSummary.monthRange(last, zone)
+            val month = CashFlow.compute(db.transactionDao().betweenAll(from, to), types, codes, FlowScope.COMBINED)
+            val items = db.extrasDao().netWorthItems()
+            val worth = if (items.isEmpty()) null else NetWorthMath.totals(items)
+            show(ctx, nm, 3002, FlowSummary.monthly(last, month, worth), open)
+            prefs.edit().putString("month_sent", last.toString()).apply()
+        }
         "Summary sent."
+    }
+
+    @SuppressLint("MissingPermission")
+    private fun show(ctx: Context, nm: NotificationManagerCompat, id: Int, notice: SummaryNotice, open: PendingIntent) {
+        val n = NotificationCompat.Builder(ctx, CHANNEL_ID)
+            .setSmallIcon(android.R.drawable.ic_dialog_info)
+            .setContentTitle(notice.title)
+            .setContentText(notice.body)
+            .setStyle(NotificationCompat.BigTextStyle().bigText(notice.body))
+            .setVisibility(NotificationCompat.VISIBILITY_PRIVATE)
+            .setAutoCancel(true)
+            .setContentIntent(open)
+            .build()
+        nm.notify(id, n)
     }
 }
