@@ -164,6 +164,7 @@ fun NetWorthScreen() {
         verticalArrangement = Arrangement.spacedBy(14.dp)
     ) {
         item(key = "assets-header") { ScreenHeader("Assets") }
+        item(key = "assets-fuliza") { FulizaCard(database, netItems) }
         item(key = "assets-hero") {
             GlowCard(Modifier.fillMaxWidth()) {
                 Column(Modifier.padding(20.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {

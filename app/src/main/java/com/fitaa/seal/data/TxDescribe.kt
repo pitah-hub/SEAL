@@ -18,6 +18,8 @@ object TxDescribe {
         TransactionType.TILL_PAYMENT_MADE -> "Paid to " + (t.counterpartyName ?: "a till")
         TransactionType.AIRTIME_PURCHASE -> "Airtime"
         TransactionType.FULIZA_DRAW -> "Fuliza"
+        TransactionType.WITHDRAWAL -> "Withdrawal"
+        TransactionType.FULIZA_REPAY -> "Fuliza repayment"
         TransactionType.MSHWARI_TO_MPESA -> "M-Shwari transfer"
         TransactionType.MANUAL_INCOME -> t.note ?: "Manual income"
         TransactionType.MANUAL_EXPENSE -> t.note ?: "Manual expense"

@@ -103,6 +103,7 @@ object MessageIngestor {
     private fun defaultCategory(type: MessageType): Category? = when (type) {
         MessageType.TILL_RECEIVED, MessageType.PERSONAL_RECEIVED -> Category.INCOME
         MessageType.FULIZA_NOTICE -> Category.DEBT_SERVICING   // applies to the access fee
+        MessageType.FULIZA_REPAYMENT -> Category.DEBT_SERVICING
         else -> null
     }
 
@@ -115,6 +116,9 @@ object MessageIngestor {
         MessageType.AIRTIME_PURCHASE -> TransactionType.AIRTIME_PURCHASE
         MessageType.FULIZA_NOTICE -> TransactionType.FULIZA_DRAW
         MessageType.MSHWARI_TRANSFER -> TransactionType.MSHWARI_TO_MPESA
+        MessageType.AGENT_WITHDRAWAL -> TransactionType.WITHDRAWAL
+        MessageType.FULIZA_REPAYMENT -> TransactionType.FULIZA_REPAY
+        MessageType.TILL_TRANSFER_OUT -> TransactionType.SENT_TO_PERSON
         else -> error("$type is not saved as a transaction")
     }
 }

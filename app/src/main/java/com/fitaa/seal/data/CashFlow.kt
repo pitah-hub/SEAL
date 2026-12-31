@@ -42,10 +42,12 @@ object CashFlow {
         TransactionType.PAYBILL_PAYMENT,
         TransactionType.TILL_PAYMENT_MADE,
         TransactionType.AIRTIME_PURCHASE,
-        TransactionType.MANUAL_EXPENSE -> Direction.OUT
+        TransactionType.MANUAL_EXPENSE,
+        TransactionType.WITHDRAWAL -> Direction.OUT
 
         // Borrowing on Fuliza and moving money between your own accounts are not income or spending.
         TransactionType.FULIZA_DRAW,
+        TransactionType.FULIZA_REPAY,
         TransactionType.MSHWARI_TO_MPESA,
         TransactionType.REVERSAL_CONFIRMED -> Direction.NEUTRAL
     }
