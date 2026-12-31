@@ -20,7 +20,9 @@ enum class TransactionType {
     FULIZA_DRAW,          // borrowing on Fuliza: the amount is financing, only the fee is a cost
     MSHWARI_TO_MPESA,     // your own money moving between your own accounts
     MANUAL_INCOME,
-    MANUAL_EXPENSE
+    MANUAL_EXPENSE,
+    WITHDRAWAL,
+    FULIZA_REPAY
 }
 
 // NONE = untouched, INITIATED = reversal notice seen, CONFIRMED = reversal completed

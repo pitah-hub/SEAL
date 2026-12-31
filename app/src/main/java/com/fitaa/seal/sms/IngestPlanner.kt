@@ -13,14 +13,17 @@ object IngestPlanner {
 
     /** Which kind of profile a message belongs to. null = not saved as a transaction. */
     fun targetProfileType(type: MessageType): ProfileType? = when (type) {
-        MessageType.TILL_RECEIVED -> ProfileType.TILL
+        MessageType.TILL_RECEIVED,
+        MessageType.TILL_TRANSFER_OUT -> ProfileType.TILL
         MessageType.PERSONAL_RECEIVED,
         MessageType.SENT_TO_PERSON,
         MessageType.PAYBILL_PAYMENT,
         MessageType.TILL_PAYMENT_MADE,
         MessageType.AIRTIME_PURCHASE,
         MessageType.FULIZA_NOTICE,
-        MessageType.MSHWARI_TRANSFER -> ProfileType.PERSONAL
+        MessageType.MSHWARI_TRANSFER,
+        MessageType.AGENT_WITHDRAWAL,
+        MessageType.FULIZA_REPAYMENT -> ProfileType.PERSONAL
         else -> null
     }
 

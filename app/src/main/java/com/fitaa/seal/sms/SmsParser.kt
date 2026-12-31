@@ -14,6 +14,10 @@ enum class MessageType {
     TILL_PAYMENT_MADE,
     SENT_TO_PERSON,
     AIRTIME_PURCHASE,
+    AGENT_WITHDRAWAL,
+    FULIZA_REPAYMENT,
+    TILL_TRANSFER_OUT,
+    NOTICE,               // errors and information: no money moved
     UNKNOWN
 }
 
@@ -54,7 +58,17 @@ object SmsParser {
         SignalRule(MessageType.AIRTIME_PURCHASE, listOf("You bought", "of airtime", "New M-PESA balance")),
         SignalRule(MessageType.PAYBILL_PAYMENT, listOf("for account", "New M-PESA balance")),
         SignalRule(MessageType.TILL_PAYMENT_MADE, listOf("paid to", "New M-PESA balance")),
-        SignalRule(MessageType.SENT_TO_PERSON, listOf("sent to", "New M-PESA balance"))
+        SignalRule(MessageType.SENT_TO_PERSON, listOf("sent to", "New M-PESA balance")),
+        SignalRule(MessageType.AGENT_WITHDRAWAL, listOf("Give Ksh", "cash to", "New M-PESA balance")),
+        SignalRule(MessageType.FULIZA_REPAYMENT, listOf("has been used to", "outstanding Fuliza M-PESA")),
+        SignalRule(MessageType.TILL_TRANSFER_OUT, listOf("sent to", "New Merchant Account Balance")),
+        SignalRule(MessageType.NOTICE, listOf("Failed. Insufficient funds")),
+        SignalRule(MessageType.NOTICE, listOf("Failed. You do not have")),
+        SignalRule(MessageType.NOTICE, listOf("Insufficient funds in your M-PESA account for this transaction")),
+        SignalRule(MessageType.NOTICE, listOf("Failed, you have entered the wrong PIN")),
+        SignalRule(MessageType.NOTICE, listOf("M-PESA PIN was changed")),
+        SignalRule(MessageType.NOTICE, listOf("Your account balance was:")),
+        SignalRule(MessageType.NOTICE, listOf(";Customer Send Money;", "]Completed"))
     )
 
     /** Pure function: text in, type out. No database, no Android, no side effects. */
@@ -75,7 +89,10 @@ object SmsParser {
         MessageType.SENT_TO_PERSON,
         MessageType.PAYBILL_PAYMENT,
         MessageType.TILL_PAYMENT_MADE,
-        MessageType.AIRTIME_PURCHASE -> parseMoneyMessage(type, text)
+        MessageType.AIRTIME_PURCHASE,
+        MessageType.AGENT_WITHDRAWAL,
+        MessageType.FULIZA_REPAYMENT,
+        MessageType.TILL_TRANSFER_OUT -> parseMoneyMessage(type, text)
 
         MessageType.FULIZA_NOTICE -> {
             val code = Fields.code(text)

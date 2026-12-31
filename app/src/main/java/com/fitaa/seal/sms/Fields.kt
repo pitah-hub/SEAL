@@ -16,7 +16,7 @@ object Fields {
     private const val DATE = """\d{1,2}/\d{1,2}/\d{2}"""
 
     private val CODE = Regex("""^\s*([A-Z0-9]{10})\s""")
-    private val DATE_TIME = Regex("""\bon\s+($DATE)\s+at\s+(\d{1,2}:\d{2}\s?[AP]M)""")
+    private val DATE_TIME = Regex("""\b[Oo]n\s+($DATE)\s+at\s+(\d{1,2}:\d{2}\s?[AP]M)""")
 
     private val AMOUNT_RECEIVED_PERSONAL = Regex("""received\s+$MONEY""", OPT)
     private val AMOUNT_RECEIVED_TILL = Regex("""$MONEY\s+received""", OPT)
@@ -24,6 +24,10 @@ object Fields {
     private val AMOUNT_PAID = Regex("""$MONEY\s+paid to""", OPT)
     private val AMOUNT_AIRTIME = Regex("""bought\s+$MONEY\s+of airtime""", OPT)
 
+    private val AMOUNT_WITHDRAWN = Regex("""Give\s+$MONEY\s+cash to""", OPT)
+    private val AMOUNT_REPAID = Regex("""$MONEY\s+from your M-PESA has been used""", OPT)
+    private val BALANCE_REPAID = Regex("""M-PESA balance is\s+(?:Ksh\.?\s?)?([\d,]+\.\d{2})""", OPT)
+    private val AGENT = Regex("""cash to\s+(.+?)\s+New M-PESA balance""")
     private val BALANCE_PERSONAL = Regex("""New M-PESA balance is\s+$MONEY""", OPT)
     private val BALANCE_TILL = Regex("""New Account balance is\s+$MONEY""", OPT)
     private val BALANCE_MERCHANT = Regex("""merchant account balance is\s+$MONEY""", OPT)
@@ -80,6 +84,9 @@ object Fields {
         MessageType.AIRTIME_PURCHASE -> money(AMOUNT_AIRTIME, text)
         MessageType.FULIZA_NOTICE -> money(FULIZA_AMOUNT, text)
         MessageType.MSHWARI_TRANSFER -> money(MSHWARI_AMOUNT, text)
+        MessageType.AGENT_WITHDRAWAL -> money(AMOUNT_WITHDRAWN, text)
+        MessageType.FULIZA_REPAYMENT -> money(AMOUNT_REPAID, text)
+        MessageType.TILL_TRANSFER_OUT -> money(AMOUNT_SENT, text)
         else -> null
     }
 
@@ -89,6 +96,8 @@ object Fields {
         MessageType.MSHWARI_TRANSFER -> money(WALLET_BALANCE_PLAIN, text) // the wallet balance, not M-Shwari's
         MessageType.UNKNOWN, MessageType.REVERSAL_INITIATED, MessageType.REVERSAL_FAILED,
         MessageType.FULIZA_NOTICE -> null
+        MessageType.TILL_TRANSFER_OUT -> money(BALANCE_MERCHANT, text)
+        MessageType.FULIZA_REPAYMENT -> money(BALANCE_REPAID, text)
         else -> money(BALANCE_PERSONAL, text)
     }
 
@@ -102,6 +111,8 @@ object Fields {
         MessageType.PAYBILL_PAYMENT -> PAYBILL.find(text)?.let {
             Counterparty(clean(it.groupValues[1]), it.groupValues[2])
         }
+        MessageType.AGENT_WITHDRAWAL -> AGENT.find(text)?.let { Counterparty(clean(it.groupValues[1]), null) }
+        MessageType.TILL_TRANSFER_OUT -> SENT_TO.find(text)?.let { split(it.groupValues[1]) }
         else -> null
     }
 
